@@ -1,0 +1,80 @@
+interface Input {
+  /** The link of the pull request to review. */
+  pr: string;
+}
+
+interface Facts {
+  /** Expand and contract: are the old and the new app version both correct
+   * against the schema and data of every step, during rollout and during
+   * rollback? No when a step renames or drops a column, table or enum value
+   * that the old version still reads or writes, or adds a NOT NULL column
+   * that the old version does not fill. */
+  both_versions: boolean;
+  /** Does no step drop, truncate, narrow or overwrite data that a person or
+   * the app still needs, with no copy kept? */
+  no_data_loss: boolean;
+  /** Does no step make the old or the new version read access or security
+   * state with a new meaning? No, for example, when a new invitation column
+   * lets the old version turn revoked invites into memberships, or a new
+   * role, status or flag default grants access that was not granted. */
+  access_kept: boolean;
+  /** Does no step hold a long lock on a large table: a rewrite of the
+   * table, an index built without CONCURRENTLY (or the engine's online
+   * form), a backfill in one transaction, or a validated constraint added in
+   * one step? */
+  short_locks: boolean;
+  /** Is there a tested way back: a down migration or a forward fix that the
+   * PR runs in a test or shows run against a copy of the schema? */
+  way_back: boolean;
+  /** Does every new query pass its values as bound parameters, never by
+   * string building? */
+  parameterized: boolean;
+  /** Each false fact above, one line each, in the form
+   * `<path>:<line>: <fact name>: <what goes wrong> Fix: <fix>`. A fact that
+   * you could not check is false, with "not checked" in its line. `-` when
+   * every fact above is true. */
+  unsafe_details: string;
+  /** Each query that scans a large table with no index, has no bound on its
+   * rows, or runs once per row (N+1), and each backfill that is not batched
+   * and safe to run again, one line each in the same form. `-` for none. */
+  other_details: string;
+}
+
+/**
+ * A separate session reads the database work. The owner rule: migrations are
+ * always safe. Any false safety fact is Critical and blocks, and a Critical
+ * database line counts as a data-safety fault for the review cap.
+ */
+export default async function judge({ pr }: Input) {
+  /** What does the database work pass and fail? */
+  const facts: Facts = await request(
+    delegate(model=`expert role, in a new agent session for ${pr} only`,
+      task=`Review only the database work of ${pr}: migrations, schema and
+      model changes, backfills and queries. Change no code and post nothing.
+      Read the diff, the whole of each migration, and the code of the old
+      version that reads or writes each changed table. Never mark a fact
+      true for a step that you did not read.
+      Answer the whole Facts struct as one JSON object with every field.`),
+  );
+  /** Safe through rollout and rollback, with a way back? */
+  const rollout = facts.both_versions && facts.way_back;
+  /** No data lost and no access state read with a new meaning? */
+  const data = facts.no_data_loss && facts.access_kept;
+  /** No long lock and no query built from strings? */
+  const run = facts.short_locks && facts.parameterized;
+  const kept = rollout && data;
+  const safe = kept && run;
+
+  if (!safe) {
+    return `Answer blocking yes. Set critical to each line of
+    ${facts.unsafe_details}, with "Critical: database: " put before it. When
+    that is "-", set critical to "Critical: database: not checked: a safety
+    fact of the migration is false. Fix: review the database work again."
+    Set others to each line of ${facts.other_details} with "Major: database: "
+    put before it, or "-" when it is "-".`;
+  }
+
+  return `Answer blocking no and critical "-". Set others to each line of
+    ${facts.other_details} with "Major: database: " put before it, or "-"
+    when it is "-".`;
+}

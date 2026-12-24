@@ -1,0 +1,11 @@
+{
+  "name": "database-review",
+  "version": "0.1.0",
+  "description": "Review the database work of a pull request: migrations, schema changes, data backfills and queries. An unsafe migration blocks.",
+  "license": "MIT",
+  "private": true,
+  "repository": "github:tupe12334/rein-database-review",
+  "keywords": ["rein", "database", "migrations", "code-review"],
+  "files": ["**/*.rein", "README.md", "rein.json"],
+  "engines": { "rein": "^0.1.39" }
+}
