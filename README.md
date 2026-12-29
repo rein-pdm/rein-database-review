@@ -13,3 +13,7 @@ const database: Database = await databaseReview(pr=pr);
 ```
 
 It answers `blocking`, `critical` and `others`, the same shape as `error-monitoring-review`. `review-handler` calls it. Run `./test.sh` and `rein check .` before a change.
+
+## License
+
+[PolyForm Shield 1.0.0](LICENSE).
