@@ -1,6 +1,6 @@
 {
   "name": "database-review",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Review the database work of a pull request: migrations, schema changes, data backfills and queries. An unsafe migration blocks.",
   "license": "SEE LICENSE IN LICENSE",
   "private": true,
