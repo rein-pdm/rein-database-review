@@ -3,7 +3,7 @@
 A [Rein](https://rein-lang.com) program. It reviews the database work of one pull request: migrations, schema changes, data backfills and queries. An unsafe migration is a Critical finding that blocks the merge. It never changes code and never posts.
 
 ```sh
-rein install -g github:tupe12334/rein-database-review#v0.1.0
+rein install -g github:tupe12334/rein-database-review#v0.1.1
 ```
 
 ```rein

@@ -1,0 +1,21 @@
+interface Input {
+  /** Each false fact, one line each, or `-`. */
+  unsafe: string;
+  /** Each other finding, one line each, or `-`. */
+  other: string;
+  /** The name of the first false safety fact. */
+  name: string;
+}
+
+/** The prompt of a blocking review, with the fallback line for the name. */
+export default function unsafePrompt({ unsafe, other, name }: Input) {
+  return `Answer blocking yes. Set critical to each line of
+    ${unsafe}, with "Critical: database: " put before it. When
+    that is "-", set critical to "Critical: database: not checked:
+    fact ${name} is false and the review gave no detail
+    (run code <run code>). Fix: review the database work again." Replace
+    <run code> with the output of
+    echo "\${CLAUDE_CODE_SESSION_ID:-$(date -u +%Y%m%dT%H%M%SZ)-$$}".
+    Set others to each line of ${other} with "Major: database: "
+    put before it, or "-" when it is "-".`;
+}

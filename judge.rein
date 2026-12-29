@@ -1,3 +1,5 @@
+import { unsafePrompt } from "./judge/unsafe_prompt";
+
 interface Input {
   /** The link of the pull request to review. */
   pr: string;
@@ -56,24 +58,30 @@ export default async function judge({ pr }: Input) {
       true for a step that you did not read.
       Answer the whole Facts struct as one JSON object with every field.`),
   );
-  /** Safe through rollout and rollback, with a way back? */
-  const rollout = facts.both_versions && facts.way_back;
-  /** No data lost and no access state read with a new meaning? */
-  const data = facts.no_data_loss && facts.access_kept;
-  /** No long lock and no query built from strings? */
-  const run = facts.short_locks && facts.parameterized;
-  const kept = rollout && data;
-  const safe = kept && run;
-
-  if (!safe) {
-    return `Answer blocking yes. Set critical to each line of
-    ${facts.unsafe_details}, with "Critical: database: " put before it. When
-    that is "-", set critical to "Critical: database: not checked: a safety
-    fact of the migration is false. Fix: review the database work again."
-    Set others to each line of ${facts.other_details} with "Major: database: "
-    put before it, or "-" when it is "-".`;
+  if (!facts.both_versions) {
+    return unsafePrompt(name=`both_versions`,
+      unsafe=facts.unsafe_details, other=facts.other_details);
   }
-
+  if (!facts.no_data_loss) {
+    return unsafePrompt(name=`no_data_loss`,
+      unsafe=facts.unsafe_details, other=facts.other_details);
+  }
+  if (!facts.access_kept) {
+    return unsafePrompt(name=`access_kept`,
+      unsafe=facts.unsafe_details, other=facts.other_details);
+  }
+  if (!facts.short_locks) {
+    return unsafePrompt(name=`short_locks`,
+      unsafe=facts.unsafe_details, other=facts.other_details);
+  }
+  if (!facts.way_back) {
+    return unsafePrompt(name=`way_back`,
+      unsafe=facts.unsafe_details, other=facts.other_details);
+  }
+  if (!facts.parameterized) {
+    return unsafePrompt(name=`parameterized`,
+      unsafe=facts.unsafe_details, other=facts.other_details);
+  }
   return `Answer blocking no and critical "-". Set others to each line of
     ${facts.other_details} with "Major: database: " put before it, or "-"
     when it is "-".`;
