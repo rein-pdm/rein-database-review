@@ -8,8 +8,9 @@ rein install -g github:tupe12334/rein-database-review#v0.1.0
 
 ```rein
 import { main as databaseReview } from "database-review";
+import { Result } from "database-review/result.struct";
 
-const database: Database = await databaseReview(pr=pr);
+const database: Result = await databaseReview(pr=pr);
 ```
 
 It answers `blocking`, `critical` and `others`, the same shape as `error-monitoring-review`. `review-handler` calls it. Run `./test.sh` and `rein check .` before a change.

@@ -1,0 +1,10 @@
+/** What database-review answers for one pull request. */
+export default interface Result {
+  /** Did database-review find an unsafe migration? Its rules live in
+   * judge.rein. */
+  blocking: boolean;
+  /** The Critical database lines, one each, or `-`. */
+  critical: string;
+  /** The other database lines, one each, or `-`. */
+  others: string;
+}
