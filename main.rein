@@ -1,4 +1,5 @@
 import { judge } from "./judge";
+import { Result } from "./result.struct";
 
 interface Input {
   /** The link of the pull request to review. */
@@ -27,5 +28,13 @@ export default async function main({ pr }: Input) {
     return `Answer blocking no, critical "-", and others "-".`;
   }
 
-  return judge(pr=pr);
+  /** What did the database review find? */
+  const review: Result = await judge(pr=pr);
+
+  if (review.blocking) {
+    return `Answer blocking yes, critical ${review.critical}, and others
+      ${review.others}.`;
+  }
+
+  return `Answer blocking no, critical "-", and others ${review.others}.`;
 }
